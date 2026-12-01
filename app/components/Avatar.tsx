@@ -17,8 +17,8 @@ export function Avatar({ name, src, className }: AvatarProps) {
     .toUpperCase();
 
   if (src) {
-    // eslint-disable-next-line @next/next/no-img-element -- OAuth avatars are remote URLs we don't control
     return (
+      // eslint-disable-next-line @next/next/no-img-element -- OAuth avatars are remote URLs we don't control
       <img
         src={src}
         alt={name}
