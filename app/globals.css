@@ -118,6 +118,25 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Dashboard chrome is dark, but the `.dark` token block above is never
+   activated (see body rule below), so the light --sidebar tokens would make
+   the app sidebar render white. Override them on the sidebar element itself
+   so it also applies to the mobile sheet, which portals outside the layout. */
+[data-slot="sidebar"] {
+  --sidebar: #0a0a0b;
+  --sidebar-foreground: #f4f4f5;
+  --sidebar-accent: #1f1f22;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-ring: rgb(255 255 255 / 25%);
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #0a0a0b;
+}
+
+[data-slot="sidebar-container"] {
+  border-color: rgb(255 255 255 / 8%);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

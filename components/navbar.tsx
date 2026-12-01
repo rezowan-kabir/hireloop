@@ -3,22 +3,31 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logo from "@/app/images/logo.png";
 import { useSession, signOut } from "@/lib/auth-client";
 
-const navLinks = [
-  { label: "Browse Jobs", href: "/jobs" },
-  { label: "Company", href: "/company" },
-  { label: "Pricing", href: "/pricing" },
-];
+
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const { data: session, isPending } = useSession();
+  const pathname = usePathname();
+
+  const navLinks = [
+    { label: "Browse Jobs", href: "/jobs" },
+    { label: "Company", href: "/company" },
+    { label: "Pricing", href: "/pricing" },
+    { label: "Dashboard", href: `/dashboard/${session?.user.role || 'seeker'}` },
+  ];
+  // The dashboard has its own chrome (sidebar + top bar) — no marketing navbar.
+  if (pathname.startsWith("/dashboard")) {
+    return null;
+  }
 
   async function handleSignOut() {
     setIsSigningOut(true);
