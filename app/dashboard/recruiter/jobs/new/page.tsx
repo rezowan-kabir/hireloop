@@ -21,9 +21,9 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-
+import { createJob } from "@/lib/actions/jobs";
 /** One flat object holds the whole form — nothing else. */
-type NewJobForm = {
+export type NewJobForm = {
   jobTitle: string;
   companyName: string;
   jobCategory: string;
@@ -78,18 +78,15 @@ export default function NewJobPage() {
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     // All the collected data in one object — wire to an API later.
     console.log("New job data:", form);
+
+    const result = await createJob(form);
+    console.log("Job creation result:", result);
   }
-  fetch("http://localhost:5000/jobs",{
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json"
-    },
-    body: JSON.stringify(form),
-  })
+
 
   return (
     <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-6">
