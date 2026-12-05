@@ -1,7 +1,6 @@
 
-import type { NewJobForm } from "@/lib/actions/jobs";
-
-const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+import type { NewJobForm } from "@/lib/types/job";
+import { BASE_URL } from "@/lib/api/client";
 
 export type JobPost = NewJobForm & {
   id: string;

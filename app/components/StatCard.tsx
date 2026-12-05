@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "cn";
+import { card } from "@/lib/styles";
 
 type StatCardProps = {
   label: string;
@@ -30,10 +31,7 @@ export function StatCard({
 }: StatCardProps) {
   return (
     <div
-      className={cn(
-        "rounded-xl border border-white/10 bg-[#121214] p-5",
-        className,
-      )}
+      className={cn(card, "p-5", className)}
     >
       {layout === "inline" ? (
         <>

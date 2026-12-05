@@ -18,6 +18,7 @@ import { Avatar } from "@/app/components/Avatar";
 import { DashboardTopbar } from "@/app/components/DashboardTopbar";
 import { StatCard } from "@/app/components/StatCard";
 import { cn } from "cn";
+import { card, tableHeader } from "@/lib/styles";
 
 type Stat = {
   label: string;
@@ -98,9 +99,6 @@ const statusStyles: Record<
   Failed: { text: "text-red-400", dot: "bg-red-400" },
 };
 
-const tableHeader =
-  "px-6 py-3 text-left text-xs font-medium tracking-wider text-zinc-500 uppercase";
-
 export default function AdminDashboardPage() {
   return (
     <>
@@ -173,7 +171,7 @@ export default function AdminDashboardPage() {
           ))}
         </section>
 
-        <section className="overflow-hidden rounded-xl border border-white/10 bg-[#121214]">
+        <section className={`${card} overflow-hidden`}>
           <div className="flex items-center justify-between px-6 py-5">
             <h2 className="text-lg font-semibold text-white">
               Recent Subscription Transactions

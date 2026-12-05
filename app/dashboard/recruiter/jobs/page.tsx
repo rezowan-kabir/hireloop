@@ -5,23 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Briefcase,
-  Bug,
-  ChevronRight,
   CircleAlert,
   Clock,
-  Code,
-  CreditCard,
   EllipsisVertical,
   MapPin,
-  Megaphone,
-  Palette,
   Pencil,
   Plus,
-  Server,
   Trash2,
   Users,
-  Zap,
-  type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,76 +24,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "cn";
+import { panel, primaryButton, tableHeaderCell } from "@/lib/styles";
 import { getJobs, type JobPost } from "@/lib/api/jobs";
 import DeleteJobDialog from "@/app/components/DeleteJobDialog";
-
-/** jobCategory → label, accent color and icon (from the New Job form's options). */
-const categoryMeta: Record<
-  string,
-  { label: string; text: string; tile: string; icon: LucideIcon }
-> = {
-  engineering: {
-    label: "Engineering",
-    text: "text-orange-400",
-    tile: "bg-orange-500/10",
-    icon: Code,
-  },
-  design: {
-    label: "Design",
-    text: "text-pink-400",
-    tile: "bg-pink-500/10",
-    icon: Palette,
-  },
-  infrastructure: {
-    label: "Infrastructure",
-    text: "text-sky-400",
-    tile: "bg-sky-500/10",
-    icon: Server,
-  },
-  marketing: {
-    label: "Marketing",
-    text: "text-violet-400",
-    tile: "bg-violet-500/10",
-    icon: Megaphone,
-  },
-  quality: {
-    label: "Quality",
-    text: "text-emerald-400",
-    tile: "bg-emerald-500/10",
-    icon: Bug,
-  },
-  product: {
-    label: "Product",
-    text: "text-blue-400",
-    tile: "bg-blue-500/10",
-    icon: Zap,
-  },
-  sales: {
-    label: "Sales",
-    text: "text-amber-400",
-    tile: "bg-amber-500/10",
-    icon: Zap,
-  },
-  finance: {
-    label: "Finance",
-    text: "text-teal-400",
-    tile: "bg-teal-500/10",
-    icon: CreditCard,
-  },
-  other: {
-    label: "Other",
-    text: "text-zinc-400",
-    tile: "bg-white/5",
-    icon: Briefcase,
-  },
-};
-
-const fallbackMeta = {
-  label: "Other",
-  text: "text-zinc-400",
-  tile: "bg-white/5",
-  icon: Briefcase,
-};
+import { PageHeader } from "@/app/components/PageHeader";
+import { StatePanel } from "@/app/components/StatePanel";
+import { CategoryIcon, CategoryLabel } from "@/app/components/jobs/CategoryBadge";
+import { StatusBadge } from "@/app/components/jobs/StatusBadge";
 
 const frequencyShort: Record<string, string> = {
   "per hour": "hr",
@@ -144,8 +72,7 @@ function formatDeadline(iso: string) {
   return `${monthNames[m - 1]} ${String(d).padStart(2, "0")}, ${y}`;
 }
 
-const th =
-  "px-3 py-3 text-xs font-medium tracking-wider text-zinc-500 uppercase";
+const th = tableHeaderCell;
 
 /** Placeholder rows shown while the first fetch is in flight. */
 function TableSkeleton() {
@@ -234,78 +161,65 @@ export default function ManageJobsPage() {
 
   return (
     <div className="flex-1 overflow-y-auto px-6 py-6">
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-1.5 text-sm text-zinc-500">
-        <Link
-          href="/dashboard/recruiter/jobs"
-          className="transition-colors hover:text-white"
-        >
-          Manage Jobs
-        </Link>
-        <ChevronRight className="size-3.5 text-zinc-600" aria-hidden="true" />
-        <span className="text-zinc-300">Job Listings &amp; Postings</span>
-      </nav>
-
-      {/* Header */}
-      <div className="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold text-white">
-            Manage Job Posts
-          </h1>
-          <p className="mt-1 max-w-xl text-sm text-zinc-500">
-            Review live listings, monitor applicants, and update job details
-            across your organization.
-          </p>
-        </div>
-        <Button
-          render={<Link href="/dashboard/recruiter/jobs/new" />}
-          nativeButton={false}
-          className="h-10 gap-2 bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-500"
-        >
-          <Plus className="size-4" />
-          New Job Post
-        </Button>
-      </div>
+      {/* Breadcrumb + header */}
+      <PageHeader
+        breadcrumbs={[
+          { label: "Manage Jobs", href: "/dashboard/recruiter/jobs" },
+          { label: "Job Listings & Postings" },
+        ]}
+        title="Manage Job Posts"
+        description="Review live listings, monitor applicants, and update job details across your organization."
+        action={
+          <Button
+            render={<Link href="/dashboard/recruiter/jobs/new" />}
+            nativeButton={false}
+            className={cn("h-10 px-4", primaryButton)}
+          >
+            <Plus className="size-4" />
+            New Job Post
+          </Button>
+        }
+      />
 
       {/* Jobs table */}
-      <div className="mt-6 overflow-x-auto rounded-xl border border-white/10">
+      <div className={`mt-6 overflow-x-auto ${panel}`}>
         {loading ? (
           <TableSkeleton />
         ) : error ? (
-          <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <span className="flex size-10 items-center justify-center rounded-full bg-red-500/10">
-              <CircleAlert className="size-5 text-red-400" />
-            </span>
-            <div>
-              <p className="font-medium text-white">Something went wrong</p>
-              <p className="mt-1 text-sm text-zinc-500">{error}</p>
-            </div>
-            <Button
-              variant="outline"
-              onClick={retryLoad}
-              className="border-white/10 bg-[#141416] text-zinc-200 hover:bg-[#1f1f22] hover:text-white"
-            >
-              Try again
-            </Button>
-          </div>
+          <StatePanel
+            icon={
+              <span className="flex size-10 items-center justify-center rounded-full bg-red-500/10">
+                <CircleAlert className="size-5 text-red-400" />
+              </span>
+            }
+            title="Something went wrong"
+            description={error}
+            action={
+              <Button
+                variant="outline"
+                onClick={retryLoad}
+                className="border-white/10 bg-[#141416] text-zinc-200 hover:bg-[#1f1f22] hover:text-white"
+              >
+                Try again
+              </Button>
+            }
+          />
         ) : jobs.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
-            <Briefcase className="size-10 text-zinc-600" />
-            <div>
-              <p className="font-medium text-white">No job posts yet</p>
-              <p className="mt-1 text-sm text-zinc-500">
-                Create your first listing to start receiving applicants.
-              </p>
-            </div>
-            <Button
-              render={<Link href="/dashboard/recruiter/jobs/new" />}
-              nativeButton={false}
-              className="mt-1 gap-2 bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-500"
-            >
-              <Plus className="size-4" />
-              New Job Post
-            </Button>
-          </div>
+          <StatePanel
+            icon={<Briefcase className="size-10 text-zinc-600" />}
+            title="No job posts yet"
+            description="Create your first listing to start receiving applicants."
+            action={
+              <Button
+                render={<Link href="/dashboard/recruiter/jobs/new" />}
+                nativeButton={false}
+                className={cn("mt-1 px-4", primaryButton)}
+              >
+                <Plus className="size-4" />
+                New Job Post
+              </Button>
+            }
+          />
         ) : showTable ? (
           <table className="w-full min-w-[25rem] text-sm">
             <thead>
@@ -330,8 +244,6 @@ export default function ManageJobsPage() {
             </thead>
             <tbody className="divide-y divide-white/5">
               {jobs.map((job) => {
-                const meta = categoryMeta[job.jobCategory] ?? fallbackMeta;
-                const Icon = meta.icon;
                 const locationLabel = job.remoteWork
                   ? `Remote (${job.jobLocation})`
                   : job.jobLocation;
@@ -344,21 +256,12 @@ export default function ManageJobsPage() {
                     {/* Title + department (company/location mirrored here on mobile) */}
                     <td className="px-3 py-3.5">
                       <div className="flex items-center gap-3">
-                        <span
-                          className={cn(
-                            "flex size-9 shrink-0 items-center justify-center rounded-lg",
-                            meta.tile,
-                          )}
-                        >
-                          <Icon className={cn("size-4", meta.text)} />
-                        </span>
+                        <CategoryIcon category={job.jobCategory} />
                         <div className="min-w-0">
                           <p className="truncate font-medium text-white">
                             {job.jobTitle}
                           </p>
-                          <p className={cn("text-xs", meta.text)}>
-                            {meta.label}
-                          </p>
+                          <CategoryLabel category={job.jobCategory} />
                           <p className="mt-0.5 truncate text-xs text-zinc-500 sm:hidden">
                             {job.companyName} · {locationLabel}
                           </p>
@@ -402,24 +305,7 @@ export default function ManageJobsPage() {
 
                     {/* Status */}
                     <td className="px-3 py-3.5">
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium whitespace-nowrap",
-                          job.status === "Active"
-                            ? "bg-emerald-500/10 text-emerald-400"
-                            : "bg-zinc-500/10 text-zinc-400",
-                        )}
-                      >
-                        <span
-                          className={cn(
-                            "size-1.5 rounded-full",
-                            job.status === "Active"
-                              ? "bg-emerald-400"
-                              : "bg-zinc-500",
-                          )}
-                        />
-                        {job.status}
-                      </span>
+                      <StatusBadge status={job.status} />
                     </td>
 
                     {/* Deadline + posted age */}

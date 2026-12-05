@@ -22,23 +22,21 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { cn } from "cn";
 import { createJob } from "@/lib/actions/jobs";
 import { toast } from "@/components/ui/toast";
-/** One flat object holds the whole form — nothing else. */
-export type NewJobForm = {
-  jobTitle: string;
-  companyName: string;
-  jobCategory: string;
-  jobType: string;
-  remoteWork: boolean;
-  jobLocation: string;
-  deadline: string;
-  minSalary: string;
-  maxSalary: string;
-  frequency: string;
-  responsibilities: string;
-  qualifications: string;
-};
+import {
+  card,
+  darkField,
+  darkInput,
+  fieldLabel,
+  primaryButton,
+} from "@/lib/styles";
+
+/** Re-exported for backwards compatibility — the canonical type lives in
+ *  @/lib/types/job. */
+export type { NewJobForm } from "@/lib/actions/jobs";
+import type { NewJobForm } from "@/lib/actions/jobs";
 
 const initialForm: NewJobForm = {
   jobTitle: "",
@@ -56,12 +54,6 @@ const initialForm: NewJobForm = {
 };
 
 const jobTypes = ["Full-time", "Part-time", "Contract", "Internship"];
-
-const card =
-  "rounded-xl border border-white/10 bg-[#121214] p-6 space-y-5";
-const fieldLabel = "text-sm font-medium text-zinc-300";
-const darkInput =
-  "h-11 border-white/10 bg-[#141416] text-white placeholder:text-zinc-500 focus-visible:border-white/20 focus-visible:ring-white/10";
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
   return (
@@ -125,7 +117,7 @@ export default function NewJobPage() {
         </div>
         <Button
           type="submit"
-          className="h-11 gap-2 bg-violet-600 px-5 text-sm font-semibold text-white hover:bg-violet-500"
+          className={cn("h-11 px-5", primaryButton)}
         >
           Publish Job
           <ArrowRight className="size-4" />
@@ -133,7 +125,7 @@ export default function NewJobPage() {
       </div>
 
       {/* 1. Basic Information */}
-      <section className={`${card} mt-6`}>
+      <section className={`${card} mt-6 p-6 space-y-5`}>
         <SectionHeading>1. Basic Information</SectionHeading>
 
         <div className="grid gap-5 sm:grid-cols-2">
@@ -179,7 +171,7 @@ export default function NewJobPage() {
               value={form.jobCategory || null}
               onValueChange={(value) => update("jobCategory", value ?? "")}
             >
-              <SelectTrigger className="h-11 w-full border-white/10 bg-[#141416] text-white focus-visible:border-white/20 focus-visible:ring-white/10">
+              <SelectTrigger className={`${darkInput} w-full`}>
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
               <SelectContent>
@@ -219,7 +211,7 @@ export default function NewJobPage() {
       </section>
 
       {/* 2. Location, Compensation & Timeline */}
-      <section className={`${card} mt-6`}>
+      <section className={`${card} mt-6 p-6 space-y-5`}>
         <SectionHeading>2. Location, Compensation &amp; Timeline</SectionHeading>
 
         <div className="flex items-center gap-4 rounded-lg border border-white/10 bg-[#141416] p-4">
@@ -323,7 +315,7 @@ export default function NewJobPage() {
               value={form.frequency}
               onValueChange={(value) => update("frequency", value ?? "")}
             >
-              <SelectTrigger className="h-11 w-full border-white/10 bg-[#141416] text-white focus-visible:border-white/20 focus-visible:ring-white/10">
+              <SelectTrigger className={`${darkInput} w-full`}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -338,7 +330,7 @@ export default function NewJobPage() {
       </section>
 
       {/* 3. Responsibilities & Requirements */}
-      <section className={`${card} mt-6`}>
+      <section className={`${card} mt-6 p-6 space-y-5`}>
         <SectionHeading>3. Responsibilities &amp; Requirements</SectionHeading>
 
         <div className="space-y-2">
@@ -350,7 +342,7 @@ export default function NewJobPage() {
             required
             rows={5}
             placeholder="Describe the main duties and outcomes for this role..."
-            className="border-white/10 bg-[#141416] text-white placeholder:text-zinc-500 focus-visible:border-white/20 focus-visible:ring-white/10"
+            className={darkField}
             value={form.responsibilities}
             onChange={(e) => update("responsibilities", e.target.value)}
           />
@@ -366,7 +358,7 @@ export default function NewJobPage() {
             required
             rows={5}
             placeholder={"• Minimum years of experience\n• Degree or certification\n• Required skills and tools"}
-            className="border-white/10 bg-[#141416] text-white placeholder:text-zinc-500 focus-visible:border-white/20 focus-visible:ring-white/10"
+            className={darkField}
             value={form.qualifications}
             onChange={(e) => update("qualifications", e.target.value)}
           />

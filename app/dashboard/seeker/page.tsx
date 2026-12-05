@@ -18,6 +18,7 @@ import { Avatar } from "@/app/components/Avatar";
 import { DashboardTopbar } from "@/app/components/DashboardTopbar";
 import { Fab } from "@/app/components/Fab";
 import { StatCard } from "@/app/components/StatCard";
+import { card } from "@/lib/styles";
 
 type ActivityItem = {
   icon: LucideIcon;
@@ -132,7 +133,7 @@ export default function SeekerDashboardPage() {
             {[...activityItems, ...activityItems].map((item, index) => (
               <li
                 key={`${item.time}-${index}`}
-                className="flex items-center gap-4 rounded-xl border border-white/10 bg-[#121214] px-4 py-3.5"
+                className={`flex items-center gap-4 ${card} px-4 py-3.5`}
               >
                 <span
                   className={`flex size-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[#1a1a1d] ${item.tone}`}

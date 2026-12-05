@@ -14,6 +14,7 @@ import { DashboardTopbar } from "@/app/components/DashboardTopbar";
 import { Fab } from "@/app/components/Fab";
 import { StatCard } from "@/app/components/StatCard";
 import { cn } from "cn";
+import { panel, tableHeader } from "@/lib/styles";
 
 type Candidate = {
   name: string;
@@ -73,9 +74,6 @@ const statusStyles: Record<Candidate["status"], string> = {
   Rejected: "bg-red-900/70 text-red-300",
 };
 
-const tableHeader =
-  "px-6 py-3 text-left text-xs font-medium tracking-wider text-zinc-500 uppercase";
-
 export default function RecruiterDashboardPage() {
   const { data: session } = useSession();
   const name = session?.user?.name || "Alex Sterling";
@@ -114,7 +112,7 @@ export default function RecruiterDashboardPage() {
             </Link>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-white/10">
+          <div className={`overflow-hidden ${panel}`}>
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-white/10 bg-[#141416]">

@@ -16,6 +16,7 @@ import {
 import { signOut, useSession } from "@/lib/auth-client";
 import type { Role } from "@/lib/roles";
 import { cn } from "cn";
+import { cardMuted } from "@/lib/styles";
 import {
   Bookmark,
   Briefcase,
@@ -142,7 +143,7 @@ export function DashboardSidebar() {
         {chrome.headerNote ? (
           <p className="text-[11px] text-zinc-500">{chrome.headerNote}</p>
         ) : (
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#141416] p-3">
+          <div className={`flex items-center gap-3 ${cardMuted} p-3`}>
             <Avatar name={name} src={image} className="size-9" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-white">
@@ -203,7 +204,7 @@ export function DashboardSidebar() {
             Post Resume
           </Link>
         ) : (
-          <div className="mb-1 flex items-center gap-3 rounded-xl border border-white/10 bg-[#141416] p-3">
+          <div className={`mb-1 flex items-center gap-3 ${cardMuted} p-3`}>
             <Avatar name={name} src={image} className="size-9" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-white">

@@ -1,20 +1,7 @@
-export type NewJobForm = {
-  jobTitle: string;
-  companyName: string;
-  jobCategory: string;
-  jobType: string;
-  remoteWork: boolean;
-  jobLocation: string;
-  deadline: string;
-  minSalary: string;
-  maxSalary: string;
-  frequency: string;
-  responsibilities: string;
-  qualifications: string;
-};
+export type { NewJobForm } from "@/lib/types/job";
 
-const BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+import type { NewJobForm } from "@/lib/types/job";
+import { BASE_URL } from "@/lib/api/client";
 
 export async function createJob(data: NewJobForm) {
   const response = await fetch(`${BASE_URL}/jobs`, {
@@ -27,12 +14,3 @@ export async function createJob(data: NewJobForm) {
 
   return response.json();
 }
-
-
-export const deleteJob = async(jobId: string): Promise<void> => {
-  const response = await fetch(`${BASE_URL}/jobs/${jobId}`, {
-    method: "DELETE",
-  });
-
-  return response.json()
-};
