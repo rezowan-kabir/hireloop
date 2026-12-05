@@ -1,11 +1,13 @@
+"use client";
 
-
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Briefcase,
   Bug,
   ChevronRight,
+  CircleAlert,
   Clock,
   Code,
   CreditCard,
@@ -23,26 +25,25 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "cn";
-import type { NewJobForm } from "@/lib/actions/jobs";
-
-/** One table row = exactly what the New Job form stores, plus list-only extras. */
-type JobPost = NewJobForm & {
-  id: string;
-  applicants: number;
-  status: "Active" | "Expired";
-  /** Relative label rendered under the deadline, e.g. "4d ago". */
-  postedAgo: string;
-};
-
-/** Dummy rows so the table is viewable before the API is wired up. */
-
+import { getJobs, type JobPost } from "@/lib/api/jobs";
 
 /** jobCategory → label, accent color and icon (from the New Job form's options). */
 const categoryMeta: Record<
@@ -155,12 +156,92 @@ function formatDeadline(iso: string) {
 const th =
   "px-3 py-3 text-xs font-medium tracking-wider text-zinc-500 uppercase";
 
+/** Placeholder rows shown while the first fetch is in flight. */
+function TableSkeleton() {
+  return (
+    <div className="divide-y divide-white/5" aria-hidden="true">
+      {Array.from({ length: 5 }).map((_, index) => (
+        <div
+          key={index}
+          className="flex items-center gap-3 bg-[#121214] px-3 py-3.5"
+        >
+          <Skeleton className="size-9 shrink-0 rounded-lg" />
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton className="h-4 w-44 max-w-full" />
+            <Skeleton className="h-3 w-24" />
+          </div>
+          <Skeleton className="hidden h-4 w-32 sm:block" />
+          <Skeleton className="hidden h-6 w-20 rounded-full lg:block" />
+          <Skeleton className="hidden h-4 w-24 lg:block" />
+          <Skeleton className="hidden h-4 w-28 lg:block" />
+          <Skeleton className="h-6 w-16 rounded-full" />
+          <Skeleton className="hidden h-9 w-28 md:block" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ManageJobsPage() {
   const router = useRouter();
+  const [jobs, setJobs] = useState<JobPost[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  /** Job queued for deletion — non-null keeps the confirm dialog open. */
+  const [pendingDelete, setPendingDelete] = useState<JobPost | null>(null);
 
- 
+  /** Promise-chain form so the effect only kicks off async work — no setState
+   *  runs synchronously inside the effect body. */
+  const loadJobs = useCallback(
+    () =>
+      getJobs()
+        .then((rows) => {
+          setJobs(rows);
+          setError(null);
+        })
+        .catch((cause: unknown) => {
+          console.error(cause);
+          setError(
+            "We couldn't load your job posts. Check your connection and try again.",
+          );
+        })
+        .finally(() => {
+          setLoading(false);
+        }),
+    [],
+  );
 
-  
+  useEffect(() => {
+    void loadJobs();
+  }, [loadJobs]);
+
+  /** Event handler only — setState here is fine, unlike in the effect above. */
+  function retryLoad() {
+    setLoading(true);
+    setError(null);
+    void loadJobs();
+  }
+
+  function toggleStatus(id: string) {
+    setJobs((current) =>
+      current.map((job) =>
+        job.id === id
+          ? {
+              ...job,
+              status: job.status === "Active" ? "Expired" : "Active",
+            }
+          : job,
+      ),
+    );
+  }
+
+  function confirmDelete() {
+    if (!pendingDelete) return;
+    setJobs((current) => current.filter((job) => job.id !== pendingDelete.id));
+    setPendingDelete(null);
+  }
+
+  const showTable = !loading && !error && jobs.length > 0;
 
   return (
     <div className="flex-1 overflow-y-auto px-6 py-6">
@@ -189,6 +270,7 @@ export default function ManageJobsPage() {
         </div>
         <Button
           render={<Link href="/dashboard/recruiter/jobs/new" />}
+          nativeButton={false}
           className="h-10 gap-2 bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-500"
         >
           <Plus className="size-4" />
@@ -198,7 +280,26 @@ export default function ManageJobsPage() {
 
       {/* Jobs table */}
       <div className="mt-6 overflow-x-auto rounded-xl border border-white/10">
-        {jobs.length === 0 ? (
+        {loading ? (
+          <TableSkeleton />
+        ) : error ? (
+          <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
+            <span className="flex size-10 items-center justify-center rounded-full bg-red-500/10">
+              <CircleAlert className="size-5 text-red-400" />
+            </span>
+            <div>
+              <p className="font-medium text-white">Something went wrong</p>
+              <p className="mt-1 text-sm text-zinc-500">{error}</p>
+            </div>
+            <Button
+              variant="outline"
+              onClick={retryLoad}
+              className="border-white/10 bg-[#141416] text-zinc-200 hover:bg-[#1f1f22] hover:text-white"
+            >
+              Try again
+            </Button>
+          </div>
+        ) : jobs.length === 0 ? (
           <div className="flex flex-col items-center gap-3 px-6 py-16 text-center">
             <Briefcase className="size-10 text-zinc-600" />
             <div>
@@ -209,13 +310,14 @@ export default function ManageJobsPage() {
             </div>
             <Button
               render={<Link href="/dashboard/recruiter/jobs/new" />}
+              nativeButton={false}
               className="mt-1 gap-2 bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-500"
             >
               <Plus className="size-4" />
               New Job Post
             </Button>
           </div>
-        ) : (
+        ) : showTable ? (
           <table className="w-full min-w-[25rem] text-sm">
             <thead>
               <tr className="border-b border-white/10 bg-[#141416]">
@@ -352,6 +454,7 @@ export default function ManageJobsPage() {
                               href={`/dashboard/recruiter/jobs/new?edit=${job.id}`}
                             />
                           }
+                          nativeButton={false}
                           size="sm"
                           className="gap-1.5 border border-violet-500/40 bg-violet-500/10 text-violet-300 hover:border-violet-500/60 hover:bg-violet-500/20 hover:text-white"
                         >
@@ -361,7 +464,7 @@ export default function ManageJobsPage() {
                         <button
                           type="button"
                           aria-label={`Delete ${job.jobTitle}`}
-                          onClick={() => removeJob(job.id)}
+                          onClick={() => setPendingDelete(job)}
                           className="rounded-md p-2 text-zinc-500 transition-colors hover:bg-red-500/10 hover:text-red-400"
                         >
                           <Trash2 className="size-4" />
@@ -395,7 +498,7 @@ export default function ManageJobsPage() {
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                               variant="destructive"
-                              onClick={() => removeJob(job.id)}
+                              onClick={() => setPendingDelete(job)}
                             >
                               <Trash2 />
                               Delete Job
@@ -409,8 +512,44 @@ export default function ManageJobsPage() {
               })}
             </tbody>
           </table>
-        )}
+        ) : null}
       </div>
+
+      {/* Delete confirmation */}
+      <AlertDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this job post?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingDelete ? (
+                <>
+                  <span className="font-medium text-foreground">
+                    {pendingDelete.jobTitle}
+                  </span>{" "}
+                  at {pendingDelete.companyName} will be removed permanently.
+                  This can&apos;t be undone.
+                </>
+              ) : (
+                "This action can't be undone."
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDelete}
+              className="bg-destructive text-white hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
