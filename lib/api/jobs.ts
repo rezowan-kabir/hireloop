@@ -48,3 +48,13 @@ export async function getJobs(): Promise<JobPost[]> {
     };
   });
 }
+
+export async function deleteJob(id: string): Promise<void> {
+  const response = await fetch(`${BASE_URL}/jobs/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to delete job (${response.status})`);
+  }
+}

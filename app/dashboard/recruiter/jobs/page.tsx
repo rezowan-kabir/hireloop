@@ -25,16 +25,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -44,6 +34,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "cn";
 import { getJobs, type JobPost } from "@/lib/api/jobs";
+import DeleteJobDialog from "@/app/components/DeleteJobDialog";
 
 /** jobCategory → label, accent color and icon (from the New Job form's options). */
 const categoryMeta: Record<
@@ -235,10 +226,8 @@ export default function ManageJobsPage() {
     );
   }
 
-  function confirmDelete() {
-    if (!pendingDelete) return;
-    setJobs((current) => current.filter((job) => job.id !== pendingDelete.id));
-    setPendingDelete(null);
+  function handleJobDeleted(id: string) {
+    setJobs((current) => current.filter((job) => job.id !== id));
   }
 
   const showTable = !loading && !error && jobs.length > 0;
@@ -515,41 +504,17 @@ export default function ManageJobsPage() {
         ) : null}
       </div>
 
-      {/* Delete confirmation */}
-      <AlertDialog
+      <DeleteJobDialog
+        job={pendingDelete}
         open={pendingDelete !== null}
         onOpenChange={(open) => {
           if (!open) setPendingDelete(null);
         }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this job post?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {pendingDelete ? (
-                <>
-                  <span className="font-medium text-foreground">
-                    {pendingDelete.jobTitle}
-                  </span>{" "}
-                  at {pendingDelete.companyName} will be removed permanently.
-                  This can&apos;t be undone.
-                </>
-              ) : (
-                "This action can't be undone."
-              )}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmDelete}
-              className="bg-destructive text-white hover:bg-destructive/90"
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        onDeleted={(id) => {
+          handleJobDeleted(id);
+          setPendingDelete(null);
+        }}
+      />
     </div>
   );
 }

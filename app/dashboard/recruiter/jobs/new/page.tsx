@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
@@ -22,6 +23,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { createJob } from "@/lib/actions/jobs";
+import { toast } from "@/components/ui/toast";
 /** One flat object holds the whole form — nothing else. */
 export type NewJobForm = {
   jobTitle: string;
@@ -72,7 +74,8 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 
 export default function NewJobPage() {
   const [form, setForm] = useState<NewJobForm>(initialForm);
-
+  
+  const router = useRouter();
   // Single setter for every field: update("jobTitle", "Senior Designer")
   function update<Key extends keyof NewJobForm>(key: Key, value: NewJobForm[Key]) {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -84,7 +87,15 @@ export default function NewJobPage() {
     console.log("New job data:", form);
 
     const result = await createJob(form);
-    console.log("Job creation result:", result);
+    if(result.insertedId) {
+      console.log("Job created successfully with ID:", result.insertedId);
+      toast.add({
+        title: "Job created",
+        description: `Your job listing has been created successfully.`,
+        type: "success",
+      });
+      router.push("/dashboard/recruiter/jobs");
+    }
   }
 
 

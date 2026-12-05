@@ -27,3 +27,12 @@ export async function createJob(data: NewJobForm) {
 
   return response.json();
 }
+
+
+export const deleteJob = async(jobId: string): Promise<void> => {
+  const response = await fetch(`${BASE_URL}/jobs/${jobId}`, {
+    method: "DELETE",
+  });
+
+  return response.json()
+};
