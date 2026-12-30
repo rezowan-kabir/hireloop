@@ -1,31 +1,30 @@
 "use client";
 
-import Link from "next/link";
 import {
   CircleCheckBig,
   FileText,
   Users,
   Zap,
-  type LucideIcon,
 } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import { Avatar } from "@/app/components/Avatar";
 import { DashboardTopbar } from "@/app/components/DashboardTopbar";
 import { Fab } from "@/app/components/Fab";
+import { SectionHeader } from "@/app/components/SectionHeader";
 import { StatCard } from "@/app/components/StatCard";
 import { cn } from "cn";
-import { panel, tableHeader } from "@/lib/styles";
+import {
+  dashboardBody,
+  panel,
+  statGrid,
+  tableCell,
+  tableHeader,
+  tableRow,
+  tag,
+} from "@/lib/styles";
+import type { Candidate, StatItem } from "@/lib/types/dashboard";
 
-type Candidate = {
-  name: string;
-  role: string;
-  date: string;
-  experience: string;
-  status: "Interviewing" | "New" | "Reviewing" | "Rejected";
-  gradient: string;
-};
-
-const stats: { label: string; value: string; icon: LucideIcon }[] = [
+const stats: StatItem[] = [
   { label: "Total Job Posts", value: "48", icon: FileText },
   { label: "Total Applicants", value: "1,284", icon: Users },
   { label: "Active Jobs", value: "18", icon: Zap },
@@ -83,12 +82,12 @@ export default function RecruiterDashboardPage() {
       {/* The recruiter frame has an empty top bar. */}
       <DashboardTopbar />
 
-      <div className="flex-1 space-y-6 px-6 py-6">
+      <div className={dashboardBody}>
         <h1 className="text-2xl font-semibold text-white">
           Welcome back, {name}
         </h1>
 
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <section className={statGrid}>
           {stats.map((stat) => (
             <StatCard
               key={stat.label}
@@ -100,17 +99,11 @@ export default function RecruiterDashboardPage() {
         </section>
 
         <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold text-white">
-              Recent Applications
-            </h2>
-            <Link
-              href="/dashboard/recruiter/applications"
-              className="text-sm text-zinc-400 transition-colors hover:text-white"
-            >
-              View all
-            </Link>
-          </div>
+          <SectionHeader
+            title="Recent Applications"
+            href="/dashboard/recruiter/applications"
+            linkLabel="View all"
+          />
 
           <div className={`overflow-hidden ${panel}`}>
             <table className="w-full text-sm">
@@ -125,8 +118,8 @@ export default function RecruiterDashboardPage() {
               </thead>
               <tbody className="divide-y divide-white/5">
                 {candidates.map((candidate) => (
-                  <tr key={candidate.name} className="bg-[#121214]">
-                    <td className="px-6 py-4">
+                  <tr key={candidate.name} className={tableRow}>
+                    <td className={tableCell}>
                       <div className="flex items-center gap-3">
                         <Avatar
                           name={candidate.name}
@@ -137,21 +130,18 @@ export default function RecruiterDashboardPage() {
                         </span>
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-zinc-400">
+                    <td className={`${tableCell} text-zinc-400`}>
                       {candidate.role}
                     </td>
-                    <td className="px-6 py-4 text-zinc-400">
+                    <td className={`${tableCell} text-zinc-400`}>
                       {candidate.date}
                     </td>
-                    <td className="px-6 py-4 text-zinc-400">
+                    <td className={`${tableCell} text-zinc-400`}>
                       {candidate.experience}
                     </td>
-                    <td className="px-6 py-4">
+                    <td className={tableCell}>
                       <span
-                        className={cn(
-                          "inline-flex items-center rounded-md px-2.5 py-1 text-xs font-medium",
-                          statusStyles[candidate.status],
-                        )}
+                        className={cn(tag, "font-medium", statusStyles[candidate.status])}
                       >
                         {candidate.status}
                       </span>

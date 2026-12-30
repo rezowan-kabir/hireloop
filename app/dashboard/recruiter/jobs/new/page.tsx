@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -25,13 +24,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "cn";
 import { createJob } from "@/lib/actions/jobs";
 import { toast } from "@/components/ui/toast";
+import { darkField, darkInput, primaryButton } from "@/lib/styles";
 import {
-  card,
-  darkField,
-  darkInput,
-  fieldLabel,
-  primaryButton,
-} from "@/lib/styles";
+  Field,
+  FormSection,
+  IconInput,
+  PrefixInput,
+} from "@/app/components/form/Field";
+import {
+  JOB_CATEGORIES,
+  JOB_FREQUENCIES,
+  JOB_TYPES,
+} from "@/lib/types/job";
 
 /** Re-exported for backwards compatibility — the canonical type lives in
  *  @/lib/types/job. */
@@ -53,20 +57,14 @@ const initialForm: NewJobForm = {
   qualifications: "",
 };
 
-const jobTypes = ["Full-time", "Part-time", "Contract", "Internship"];
-
-function SectionHeading({ children }: { children: React.ReactNode }) {
-  return (
-    <h2 className="flex items-center gap-2.5 text-base font-semibold text-white">
-      <span className="size-2 rounded-full bg-blue-500" aria-hidden="true" />
-      {children}
-    </h2>
-  );
+/** "design" → "Design" (the option labels are just capitalised categories). */
+function categoryLabel(category: string) {
+  return category.charAt(0).toUpperCase() + category.slice(1);
 }
 
 export default function NewJobPage() {
   const [form, setForm] = useState<NewJobForm>(initialForm);
-  
+
   const router = useRouter();
   // Single setter for every field: update("jobTitle", "Senior Designer")
   function update<Key extends keyof NewJobForm>(key: Key, value: NewJobForm[Key]) {
@@ -79,7 +77,7 @@ export default function NewJobPage() {
     console.log("New job data:", form);
 
     const result = await createJob(form);
-    if(result.insertedId) {
+    if (result.insertedId) {
       console.log("Job created successfully with ID:", result.insertedId);
       toast.add({
         title: "Job created",
@@ -89,7 +87,6 @@ export default function NewJobPage() {
       router.push("/dashboard/recruiter/jobs");
     }
   }
-
 
   return (
     <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-6">
@@ -115,24 +112,16 @@ export default function NewJobPage() {
             Fill in the details below to publish a new listing.
           </p>
         </div>
-        <Button
-          type="submit"
-          className={cn("h-11 px-5", primaryButton)}
-        >
+        <Button type="submit" className={cn("h-11 px-5", primaryButton)}>
           Publish Job
           <ArrowRight className="size-4" />
         </Button>
       </div>
 
       {/* 1. Basic Information */}
-      <section className={`${card} mt-6 p-6 space-y-5`}>
-        <SectionHeading>1. Basic Information</SectionHeading>
-
+      <FormSection title="1. Basic Information">
         <div className="grid gap-5 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="jobTitle" className={fieldLabel}>
-              Job Title <span className="text-red-400">*</span>
-            </Label>
+          <Field label="Job Title" required htmlFor="jobTitle">
             <Input
               id="jobTitle"
               required
@@ -141,79 +130,61 @@ export default function NewJobPage() {
               value={form.jobTitle}
               onChange={(e) => update("jobTitle", e.target.value)}
             />
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="companyName" className={fieldLabel}>
-              Company Name <span className="text-red-400">*</span>
-            </Label>
-            <div className="relative">
-              <Building2
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
-                aria-hidden="true"
-              />
-              <Input
-                id="companyName"
-                required
-                placeholder="e.g. TechFlow Inc."
-                className={`${darkInput} pl-9`}
-                value={form.companyName}
-                onChange={(e) => update("companyName", e.target.value)}
-              />
-            </div>
-          </div>
+          <Field label="Company Name" required htmlFor="companyName">
+            <IconInput
+              id="companyName"
+              icon={Building2}
+              required
+              placeholder="e.g. TechFlow Inc."
+              value={form.companyName}
+              onChange={(e) => update("companyName", e.target.value)}
+            />
+          </Field>
 
-          <div className="space-y-2">
-            <Label className={fieldLabel}>
-              Job Category <span className="text-red-400">*</span>
-            </Label>
+          <Field label="Job Category" required>
             <Select
               value={form.jobCategory || null}
               onValueChange={(value) => update("jobCategory", value ?? "")}
             >
-              <SelectTrigger className={`${darkInput} w-full`}>
+              <SelectTrigger className={cn(darkInput, "w-full")}>
                 <SelectValue placeholder="Select a category" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="design">Design</SelectItem>
-                <SelectItem value="engineering">Engineering</SelectItem>
-                <SelectItem value="product">Product</SelectItem>
-                <SelectItem value="marketing">Marketing</SelectItem>
-                <SelectItem value="sales">Sales</SelectItem>
-                <SelectItem value="finance">Finance</SelectItem>
-                <SelectItem value="other">Other</SelectItem>
+                {JOB_CATEGORIES.map((category) => (
+                  <SelectItem key={category} value={category}>
+                    {categoryLabel(category)}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label className={fieldLabel}>
-              Job Type <span className="text-red-400">*</span>
-            </Label>
+          <Field label="Job Type" required>
             <div className="grid grid-cols-4 gap-2">
-              {jobTypes.map((type) => (
+              {JOB_TYPES.map((type) => (
                 <button
                   key={type}
                   type="button"
                   onClick={() => update("jobType", type)}
-                  className={`h-11 rounded-lg border text-xs font-medium transition-colors sm:text-sm ${
+                  className={cn(
+                    "h-11 rounded-lg border text-xs font-medium transition-colors sm:text-sm",
                     form.jobType === type
                       ? "border-violet-500 bg-violet-600 text-white"
-                      : "border-white/10 bg-[#141416] text-zinc-400 hover:text-white"
-                  }`}
+                      : "border-white/10 bg-[#141416] text-zinc-400 hover:text-white",
+                  )}
                 >
                   {type}
                 </button>
               ))}
             </div>
-          </div>
+          </Field>
         </div>
-      </section>
+      </FormSection>
 
       {/* 2. Location, Compensation & Timeline */}
-      <section className={`${card} mt-6 p-6 space-y-5`}>
-        <SectionHeading>2. Location, Compensation &amp; Timeline</SectionHeading>
-
+      <FormSection title="2. Location, Compensation &amp; Timeline">
         <div className="flex items-center gap-4 rounded-lg border border-white/10 bg-[#141416] p-4">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#1f1f22]">
             <Globe className="size-5 text-white" aria-hidden="true" />
@@ -235,108 +206,81 @@ export default function NewJobPage() {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <div className="space-y-2">
-            <Label htmlFor="jobLocation" className={fieldLabel}>
-              Job Location <span className="text-red-400">*</span>
-            </Label>
-            <div className="relative">
-              <MapPin
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
-                aria-hidden="true"
-              />
-              <Input
-                id="jobLocation"
-                required
-                placeholder="e.g. Berlin, Germany"
-                className={`${darkInput} pl-9`}
-                value={form.jobLocation}
-                onChange={(e) => update("jobLocation", e.target.value)}
-              />
-            </div>
-          </div>
+          <Field label="Job Location" required htmlFor="jobLocation">
+            <IconInput
+              id="jobLocation"
+              icon={MapPin}
+              required
+              placeholder="e.g. Berlin, Germany"
+              value={form.jobLocation}
+              onChange={(e) => update("jobLocation", e.target.value)}
+            />
+          </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="deadline" className={fieldLabel}>
-              Application Deadline
-            </Label>
-            <div className="relative">
-              <CalendarDays
-                className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
-                aria-hidden="true"
-              />
-              <Input
-                id="deadline"
-                type="date"
-                className={`${darkInput} pl-9 [color-scheme:dark]`}
-                value={form.deadline}
-                onChange={(e) => update("deadline", e.target.value)}
-              />
-            </div>
-          </div>
+          <Field label="Application Deadline" htmlFor="deadline">
+            <IconInput
+              id="deadline"
+              icon={CalendarDays}
+              type="date"
+              className="[color-scheme:dark]"
+              value={form.deadline}
+              onChange={(e) => update("deadline", e.target.value)}
+            />
+          </Field>
 
-          <div className="space-y-2">
-            <Label className={fieldLabel}>Salary Range</Label>
+          <Field label="Salary Range">
             <div className="flex items-center gap-3">
-              <div className="relative flex-1">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500">
-                  €
-                </span>
-                <Input
-                  type="number"
-                  min={0}
-                  placeholder="Min"
-                  aria-label="Minimum salary"
-                  className={`${darkInput} pl-7`}
-                  value={form.minSalary}
-                  onChange={(e) => update("minSalary", e.target.value)}
-                />
-              </div>
+              <PrefixInput
+                type="number"
+                min={0}
+                prefix="€"
+                wrapperClassName="flex-1"
+                placeholder="Min"
+                aria-label="Minimum salary"
+                value={form.minSalary}
+                onChange={(e) => update("minSalary", e.target.value)}
+              />
               <span className="text-zinc-500">—</span>
-              <div className="relative flex-1">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500">
-                  €
-                </span>
-                <Input
-                  type="number"
-                  min={0}
-                  placeholder="Max"
-                  aria-label="Maximum salary"
-                  className={`${darkInput} pl-7`}
-                  value={form.maxSalary}
-                  onChange={(e) => update("maxSalary", e.target.value)}
-                />
-              </div>
+              <PrefixInput
+                type="number"
+                min={0}
+                prefix="€"
+                wrapperClassName="flex-1"
+                placeholder="Max"
+                aria-label="Maximum salary"
+                value={form.maxSalary}
+                onChange={(e) => update("maxSalary", e.target.value)}
+              />
             </div>
-          </div>
+          </Field>
 
-          <div className="space-y-2">
-            <Label className={fieldLabel}>Frequency</Label>
+          <Field label="Frequency">
             <Select
               value={form.frequency}
               onValueChange={(value) => update("frequency", value ?? "")}
             >
-              <SelectTrigger className={`${darkInput} w-full`}>
+              <SelectTrigger className={cn(darkInput, "w-full")}>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="per hour">per hour</SelectItem>
-                <SelectItem value="per day">per day</SelectItem>
-                <SelectItem value="per month">per month</SelectItem>
-                <SelectItem value="per year">per year</SelectItem>
+                {JOB_FREQUENCIES.map((option) => (
+                  <SelectItem key={option} value={option}>
+                    {option}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
-          </div>
+          </Field>
         </div>
-      </section>
+      </FormSection>
 
       {/* 3. Responsibilities & Requirements */}
-      <section className={`${card} mt-6 p-6 space-y-5`}>
-        <SectionHeading>3. Responsibilities &amp; Requirements</SectionHeading>
-
-        <div className="space-y-2">
-          <Label htmlFor="responsibilities" className={fieldLabel}>
-            Key Responsibilities <span className="text-red-400">*</span>
-          </Label>
+      <FormSection title="3. Responsibilities &amp; Requirements">
+        <Field
+          label="Key Responsibilities"
+          required
+          htmlFor="responsibilities"
+        >
           <Textarea
             id="responsibilities"
             required
@@ -346,24 +290,26 @@ export default function NewJobPage() {
             value={form.responsibilities}
             onChange={(e) => update("responsibilities", e.target.value)}
           />
-        </div>
+        </Field>
 
-        <div className="space-y-2">
-          <Label htmlFor="qualifications" className={fieldLabel}>
-            Qualifications &amp; Requirements{" "}
-            <span className="text-red-400">*</span>
-          </Label>
+        <Field
+          label="Qualifications & Requirements"
+          required
+          htmlFor="qualifications"
+        >
           <Textarea
             id="qualifications"
             required
             rows={5}
-            placeholder={"• Minimum years of experience\n• Degree or certification\n• Required skills and tools"}
+            placeholder={
+              "• Minimum years of experience\n• Degree or certification\n• Required skills and tools"
+            }
             className={darkField}
             value={form.qualifications}
             onChange={(e) => update("qualifications", e.target.value)}
           />
-        </div>
-      </section>
+        </Field>
+      </FormSection>
     </form>
   );
 }

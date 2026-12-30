@@ -24,53 +24,21 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "cn";
-import { panel, primaryButton, tableHeaderCell } from "@/lib/styles";
+import {
+  panel,
+  primaryButton,
+  tableCellCompact,
+  tableHeaderCell,
+  tableRow,
+  tag,
+} from "@/lib/styles";
+import { frequencyShort, formatDeadline, formatSalary } from "@/lib/format";
 import { getJobs, type JobPost } from "@/lib/api/jobs";
 import DeleteJobDialog from "@/app/components/DeleteJobDialog";
 import { PageHeader } from "@/app/components/PageHeader";
 import { StatePanel } from "@/app/components/StatePanel";
 import { CategoryIcon, CategoryLabel } from "@/app/components/jobs/CategoryBadge";
 import { StatusBadge } from "@/app/components/jobs/StatusBadge";
-
-const frequencyShort: Record<string, string> = {
-  "per hour": "hr",
-  "per day": "day",
-  "per month": "mo",
-  "per year": "yr",
-};
-
-const monthNames = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
-/** "90000" → "90k", "25" → "25" (form stores raw numbers as strings). */
-function formatSalary(value: string) {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return value;
-  if (n >= 1000) {
-    const k = n / 1000;
-    return `${Number.isInteger(k) ? k : k.toFixed(1)}k`;
-  }
-  return `${n}`;
-}
-
-/** "2025-05-30" → "May 30, 2025" (parsed manually to avoid UTC drift). */
-function formatDeadline(iso: string) {
-  const [y, m, d] = iso.split("-").map(Number);
-  if (!y || !m || !d) return iso;
-  return `${monthNames[m - 1]} ${String(d).padStart(2, "0")}, ${y}`;
-}
 
 const th = tableHeaderCell;
 
@@ -81,7 +49,7 @@ function TableSkeleton() {
       {Array.from({ length: 5 }).map((_, index) => (
         <div
           key={index}
-          className="flex items-center gap-3 bg-[#121214] px-3 py-3.5"
+          className={cn("flex items-center gap-3", tableRow, tableCellCompact)}
         >
           <Skeleton className="size-9 shrink-0 rounded-lg" />
           <div className="min-w-0 flex-1 space-y-2">
@@ -251,10 +219,13 @@ export default function ManageJobsPage() {
                 return (
                   <tr
                     key={job.id}
-                    className="bg-[#121214] transition-colors hover:bg-white/[0.02]"
+                    className={cn(
+                      tableRow,
+                      "transition-colors hover:bg-white/[0.02]",
+                    )}
                   >
                     {/* Title + department (company/location mirrored here on mobile) */}
-                    <td className="px-3 py-3.5">
+                    <td className={tableCellCompact}>
                       <div className="flex items-center gap-3">
                         <CategoryIcon category={job.jobCategory} />
                         <div className="min-w-0">
@@ -270,7 +241,9 @@ export default function ManageJobsPage() {
                     </td>
 
                     {/* Company + location */}
-                    <td className="hidden px-3 py-3.5 sm:table-cell">
+                    <td
+                      className={`hidden ${tableCellCompact} sm:table-cell`}
+                    >
                       <p className="font-medium text-zinc-200">
                         {job.companyName}
                       </p>
@@ -281,14 +254,21 @@ export default function ManageJobsPage() {
                     </td>
 
                     {/* Employment type */}
-                    <td className="hidden px-3 py-3.5 lg:table-cell">
-                      <span className="inline-flex rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-zinc-300">
+                    <td className={`hidden ${tableCellCompact} lg:table-cell`}>
+                      <span
+                        className={cn(
+                          tag,
+                          "rounded-full border border-white/10 bg-white/5 font-medium whitespace-nowrap text-zinc-300",
+                        )}
+                      >
                         {job.jobType}
                       </span>
                     </td>
 
                     {/* Compensation */}
-                    <td className="hidden px-3 py-3.5 whitespace-nowrap text-zinc-300 lg:table-cell">
+                    <td
+                      className={`hidden ${tableCellCompact} whitespace-nowrap text-zinc-300 lg:table-cell`}
+                    >
                       €{formatSalary(job.minSalary)} – €
                       {formatSalary(job.maxSalary)} /{" "}
                       {frequencyShort[job.frequency] ??
@@ -296,7 +276,7 @@ export default function ManageJobsPage() {
                     </td>
 
                     {/* Applicants */}
-                    <td className="hidden px-3 py-3.5 lg:table-cell">
+                    <td className={`hidden ${tableCellCompact} lg:table-cell`}>
                       <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-zinc-300">
                         <Users className="size-4 text-zinc-500" />
                         {job.applicants} Candidates
@@ -304,12 +284,14 @@ export default function ManageJobsPage() {
                     </td>
 
                     {/* Status */}
-                    <td className="px-3 py-3.5">
+                    <td className={tableCellCompact}>
                       <StatusBadge status={job.status} />
                     </td>
 
                     {/* Deadline + posted age */}
-                    <td className="hidden px-3 py-3.5 whitespace-nowrap md:table-cell">
+                    <td
+                      className={`hidden ${tableCellCompact} whitespace-nowrap md:table-cell`}
+                    >
                       <p className="text-zinc-200">
                         {formatDeadline(job.deadline)}
                       </p>
@@ -321,7 +303,9 @@ export default function ManageJobsPage() {
                     </td>
 
                     {/* Actions */}
-                    <td className="px-3 py-3.5 text-right whitespace-nowrap">
+                    <td
+                      className={`${tableCellCompact} text-right whitespace-nowrap`}
+                    >
                       <div className="flex items-center justify-end gap-1.5">
                         <DropdownMenu>
                           <DropdownMenuTrigger

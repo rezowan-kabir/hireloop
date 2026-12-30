@@ -1,13 +1,9 @@
 
-import type { NewJobForm } from "@/lib/types/job";
+import type { JobPost } from "@/lib/types/job";
 import { BASE_URL } from "@/lib/api/client";
 
-export type JobPost = NewJobForm & {
-  id: string;
-  applicants: number;
-  status: "Active" | "Expired";
-  postedAgo: string;
-};
+/** Re-exported so API consumers keep a single import site. */
+export type { JobPost, JobStatus } from "@/lib/types/job";
 
 export async function getJobs(): Promise<JobPost[]> {
   const response = await fetch(`${BASE_URL}/jobs`, { cache: "no-store" });

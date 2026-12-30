@@ -1,6 +1,9 @@
 import { cn } from "cn";
+import type { JobStatus } from "@/lib/types/job";
 
-export type JobStatus = "Active" | "Expired";
+/** Re-exported for backwards compatibility — the canonical type lives in
+ *  @/lib/types/job. */
+export type { JobStatus } from "@/lib/types/job";
 
 /** Pill showing whether a job post is Active or Expired. */
 export function StatusBadge({

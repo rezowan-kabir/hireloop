@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   Bell,
   Briefcase,
@@ -8,44 +7,33 @@ import {
   Calendar,
   CircleHelp,
   CreditCard,
-  Search,
   UserCheck,
   Users,
-  type LucideIcon,
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Avatar } from "@/app/components/Avatar";
 import { DashboardTopbar } from "@/app/components/DashboardTopbar";
+import { SectionHeader } from "@/app/components/SectionHeader";
 import { StatCard } from "@/app/components/StatCard";
+import { TopbarIconButton } from "@/app/components/TopbarIconButton";
+import { TopbarSearch } from "@/app/components/TopbarSearch";
 import { cn } from "cn";
-import { card, tableHeader } from "@/lib/styles";
+import {
+  card,
+  dashboardBody,
+  tableCell,
+  tableHeader,
+  tableRow,
+  tag,
+} from "@/lib/styles";
+import type { StatItem, Transaction } from "@/lib/types/dashboard";
 
-type Stat = {
-  label: string;
-  value: string;
-  icon: LucideIcon;
-  trend: string;
-  trendTone: "up" | "muted";
-};
-
-const stats: Stat[] = [
+const stats: StatItem[] = [
   { label: "Total Users", value: "124,892", icon: Users, trend: "↑12%", trendTone: "up" },
   { label: "Total Recruiters", value: "12,405", icon: UserCheck, trend: "↑8%", trendTone: "up" },
   { label: "Total Companies", value: "4,281", icon: Building2, trend: "–0%", trendTone: "muted" },
   { label: "Jobs Posted", value: "8,920", icon: Briefcase, trend: "↑24%", trendTone: "up" },
   { label: "Platform Revenue", value: "$245,800", icon: CreditCard, trend: "↑18.5%", trendTone: "up" },
 ];
-
-type Transaction = {
-  user: string;
-  company: string;
-  plan: string;
-  id: string;
-  amount: string;
-  date: string;
-  status: "Success" | "Pending" | "Failed";
-  gradient: string;
-};
 
 const transactions: Transaction[] = [
   {
@@ -103,35 +91,22 @@ export default function AdminDashboardPage() {
   return (
     <>
       <DashboardTopbar>
-        <div className="relative w-full max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
-          <Input
-            type="search"
-            placeholder="Global search..."
-            aria-label="Global search"
-            className="h-10 border-white/10 bg-[#141416] pl-9 text-sm text-white placeholder:text-zinc-500 focus-visible:border-white/20 focus-visible:ring-white/10"
-          />
-        </div>
+        <TopbarSearch
+          placeholder="Global search..."
+          ariaLabel="Global search"
+          className="max-w-sm"
+        />
         <div className="ml-auto flex items-center gap-4">
-          <button
-            type="button"
-            aria-label="Notifications"
-            className="relative text-zinc-400 transition-colors hover:text-white"
-          >
-            <Bell className="size-5" />
-            <span className="absolute -top-0.5 -right-0.5 size-2 rounded-full bg-red-500" />
-          </button>
-          <button
-            type="button"
-            aria-label="Help"
-            className="text-zinc-400 transition-colors hover:text-white"
-          >
-            <CircleHelp className="size-5" />
-          </button>
+          <TopbarIconButton
+            label="Notifications"
+            icon={Bell}
+            dotClassName="bg-red-500"
+          />
+          <TopbarIconButton label="Help" icon={CircleHelp} />
         </div>
       </DashboardTopbar>
 
-      <div className="flex-1 space-y-6 px-6 py-6">
+      <div className={dashboardBody}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold text-white">
@@ -172,17 +147,13 @@ export default function AdminDashboardPage() {
         </section>
 
         <section className={`${card} overflow-hidden`}>
-          <div className="flex items-center justify-between px-6 py-5">
-            <h2 className="text-lg font-semibold text-white">
-              Recent Subscription Transactions
-            </h2>
-            <Link
-              href="/dashboard/admin/payments"
-              className="text-sm text-zinc-400 transition-colors hover:text-white"
-            >
-              View All Activity
-            </Link>
-          </div>
+          <SectionHeader
+            title="Recent Subscription Transactions"
+            href="/dashboard/admin/payments"
+            linkLabel="View All Activity"
+            titleClassName="text-lg"
+            className="px-6 py-5"
+          />
           <table className="w-full text-sm">
             <thead>
               <tr className="border-y border-white/10 bg-[#141416]">
@@ -198,8 +169,8 @@ export default function AdminDashboardPage() {
               {transactions.map((txn) => {
                 const status = statusStyles[txn.status];
                 return (
-                  <tr key={txn.id}>
-                    <td className="px-6 py-4">
+                  <tr key={txn.id} className={tableRow}>
+                    <td className={tableCell}>
                       <div className="flex items-center gap-3">
                         <Avatar
                           name={txn.user}
@@ -215,17 +186,22 @@ export default function AdminDashboardPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="px-6 py-4">
-                      <span className="inline-flex items-center rounded-md border border-white/10 bg-[#1f1f22] px-2.5 py-1 text-xs text-zinc-300">
+                    <td className={tableCell}>
+                      <span
+                        className={cn(
+                          tag,
+                          "border border-white/10 bg-[#1f1f22] text-zinc-300",
+                        )}
+                      >
                         {txn.plan}
                       </span>
                     </td>
-                    <td className="px-6 py-4 font-mono text-xs text-zinc-500">
+                    <td className={`${tableCell} font-mono text-xs text-zinc-500`}>
                       {txn.id}
                     </td>
-                    <td className="px-6 py-4 text-white">{txn.amount}</td>
-                    <td className="px-6 py-4 text-zinc-400">{txn.date}</td>
-                    <td className="px-6 py-4">
+                    <td className={`${tableCell} text-white`}>{txn.amount}</td>
+                    <td className={`${tableCell} text-zinc-400`}>{txn.date}</td>
+                    <td className={tableCell}>
                       <span
                         className={cn(
                           "inline-flex items-center gap-1.5 text-xs font-medium",
