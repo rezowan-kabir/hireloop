@@ -323,27 +323,6 @@ export default function ManageJobsPage() {
                     {/* Actions */}
                     <td className="px-3 py-3.5 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
-                        <Button
-                          render={
-                            <Link
-                              href={`/dashboard/recruiter/jobs/new?edit=${job.id}`}
-                            />
-                          }
-                          nativeButton={false}
-                          size="sm"
-                          className="gap-1.5 border border-violet-500/40 bg-violet-500/10 text-violet-300 hover:border-violet-500/60 hover:bg-violet-500/20 hover:text-white"
-                        >
-                          <Pencil className="size-3.5" />
-                          <span className="hidden sm:inline">Update</span>
-                        </Button>
-                        <button
-                          type="button"
-                          aria-label={`Delete ${job.jobTitle}`}
-                          onClick={() => setPendingDelete(job)}
-                          className="rounded-md p-2 text-zinc-500 transition-colors hover:bg-red-500/10 hover:text-red-400"
-                        >
-                          <Trash2 className="size-4" />
-                        </button>
                         <DropdownMenu>
                           <DropdownMenuTrigger
                             aria-label={`More actions for ${job.jobTitle}`}
