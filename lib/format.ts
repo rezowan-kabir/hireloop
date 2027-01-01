@@ -37,6 +37,13 @@ export function formatSalary(value: string) {
   return `${n}`;
 }
 
+/** 1248 → "1.2k", 432 → "432" (compact counts shown on filter rows). */
+export function formatCount(value: number) {
+  if (value < 1000) return String(value);
+  const k = value / 1000;
+  return `${Number.isInteger(k) ? k : k.toFixed(1)}k`;
+}
+
 /** "2025-05-30" → "May 30, 2025" (parsed manually to avoid UTC drift). */
 export function formatDeadline(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
