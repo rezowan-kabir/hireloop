@@ -1,5 +1,6 @@
+import { redirect } from "next/navigation";
 import { SearchX } from "lucide-react";
-import { getJobs } from "@/lib/api/jobs";
+import { getJobsPage } from "@/lib/api/jobs";
 import { card } from "@/lib/styles";
 import { StatePanel } from "@/app/components/StatePanel";
 import { JobsSearchBar } from "@/app/components/jobs/JobsSearchBar";
@@ -16,12 +17,11 @@ type BrowseJobsPageProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-/** How many jobs fall into each option of a filter group (drives the counts). */
-function countBy(values: string[]): Record<string, number> {
-  return values.reduce<Record<string, number>>((counts, value) => {
-    counts[value] = (counts[value] ?? 0) + 1;
-    return counts;
-  }, {});
+/** "Remote" only → true, "On-site" only → false, both/neither → no filter. */
+function remoteWorkFrom(urlSearch: URLSearchParams): boolean | undefined {
+  const modes = urlSearch.getAll("work-mode");
+  if (modes.length !== 1) return undefined;
+  return modes[0] === "Remote";
 }
 
 export default async function BrowseJobsPage({
@@ -36,38 +36,52 @@ export default async function BrowseJobsPage({
     }
   }
 
-  const jobs = await getJobs(urlSearch.toString());
-
-  /** Filter state read straight from the URL — seeds the sidebar checkboxes. */
+  const query = urlSearch.get("q") ?? "";
+  const sort = urlSearch.get("sort") ?? "";
   const filters: FilterValues = {
     jobTypes: urlSearch.getAll("job-type"),
     jobCategories: urlSearch.getAll("category"),
     workModes: urlSearch.getAll("work-mode"),
   };
 
-  const counts = {
-    jobType: countBy(jobs.map((job) => job.jobType)),
-    jobCategory: countBy(jobs.map((job) => job.jobCategory)),
-    workMode: countBy(
-      jobs.map((job) => (job.remoteWork ? "Remote" : "On-site")),
-    ),
-  };
+  const { jobs, total, page, limit, counts } = await getJobsPage({
+    page: Math.max(1, Number(urlSearch.get("page")) || 1),
+    search: query || undefined,
+    jobTypes: filters.jobTypes,
+    categories: filters.jobCategories,
+    remoteWork: remoteWorkFrom(urlSearch),
+    sort: sort || undefined,
+  });
+
+  const pageCount = Math.max(1, Math.ceil(total / limit));
+
+  // A stale ?page= past the end (data changed) falls back to the last page.
+  if (total > 0 && page > pageCount) {
+    if (pageCount > 1) urlSearch.set("page", String(pageCount));
+    else urlSearch.delete("page");
+    redirect(`/browse-jobs?${urlSearch}`);
+  }
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-16 sm:px-6">
-      <JobsSearchBar initialQuery={urlSearch.get("q") ?? ""} />
+      {/* key re-seeds each control from the URL (e.g. on browser back/forward) */}
+      <JobsSearchBar key={query} initialQuery={query} />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <JobsFilters initialValues={filters} counts={counts} />
+        <JobsFilters
+          key={JSON.stringify(filters)}
+          initialValues={filters}
+          counts={counts}
+        />
 
         <section className="min-w-0 space-y-4">
           {/* Results heading + sort */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-lg font-semibold text-white">
-              Found {jobs.length.toLocaleString("en-US")} Professional{" "}
-              {jobs.length === 1 ? "Job" : "Jobs"}
+              Found {total.toLocaleString("en-US")} Professional{" "}
+              {total === 1 ? "Job" : "Jobs"}
             </h1>
-            <SortSelect initialValue={urlSearch.get("sort") ?? undefined} />
+            <SortSelect key={sort} initialValue={sort || undefined} />
           </div>
 
           {jobs.length === 0 ? (
@@ -85,7 +99,7 @@ export default async function BrowseJobsPage({
                   <JobCard key={job.id} job={job} />
                 ))}
               </div>
-              <Pagination />
+              <Pagination page={page} pageCount={pageCount} />
             </>
           )}
         </section>

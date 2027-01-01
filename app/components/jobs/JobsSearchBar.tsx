@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,11 +15,18 @@ type JobsSearchBarProps = {
 
 /** Search panel above the results: keyword input + "Search Jobs" button. */
 export function JobsSearchBar({ initialQuery = "" }: JobsSearchBarProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [query, setQuery] = useState(initialQuery);
 
-  /** TODO: push `query` into the URL (?q=…) so the page re-fetches.
-   *  Intentionally left empty — the search is not wired up yet. */
-  function handleSearch() {}
+  /** Apply the search: rewrite `q` and start over at page 1. */
+  function handleSearch() {
+    const params = new URLSearchParams(searchParams);
+    if (query) params.set("q", query);
+    else params.delete("q");
+    params.delete("page");
+    router.push(`/browse-jobs?${params}`);
+  }
 
   return (
     <form

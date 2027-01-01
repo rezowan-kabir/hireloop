@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Select,
   SelectContent,
@@ -9,7 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-/** Sort options — `value` is what would land in the `sort` URL param. */
+/** Sort options — `value` is what lands in the `sort` URL param. */
 const SORT_OPTIONS = [
   { value: "recent", label: "Most Recent" },
   { value: "oldest", label: "Oldest First" },
@@ -29,17 +30,25 @@ type SortSelectProps = {
 
 /** "Sort by:" label + dropdown shown next to the results heading. */
 export function SortSelect({ initialValue = "recent" }: SortSelectProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [value, setValue] = useState(initialValue);
 
   function handleChange(next: string | null) {
     if (!next) return;
     setValue(next);
-    applySort();
+    applySort(next);
   }
 
-  /** TODO: push `value` into the `sort` URL param so the page re-fetches.
-   *  Intentionally left empty — sorting is not wired up yet. */
-  function applySort() {}
+  /** Rewrite `sort` in the URL (default order keeps the URL clean) and
+   *  start over at page 1 — a new order makes the old page meaningless. */
+  function applySort(next: string) {
+    const params = new URLSearchParams(searchParams);
+    if (next === "recent") params.delete("sort");
+    else params.set("sort", next);
+    params.delete("page");
+    router.push(`/browse-jobs?${params}`);
+  }
 
   return (
     <div className="flex items-center gap-2">

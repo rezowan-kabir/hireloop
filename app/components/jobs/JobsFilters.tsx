@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { JOB_CATEGORIES, JOB_TYPES } from "@/lib/types/job";
+import type { FilterCounts } from "@/lib/api/jobs";
 import { card } from "@/lib/styles";
 import { FilterCheckbox, FilterSection } from "./FilterSection";
 
@@ -19,11 +21,7 @@ type JobsFiltersProps = {
   /** Values currently in the URL — seeds the checkboxes on first render. */
   initialValues?: FilterValues;
   /** Jobs per option, keyed by option value (missing entries show no count). */
-  counts?: {
-    jobType?: Record<string, number>;
-    jobCategory?: Record<string, number>;
-    workMode?: Record<string, number>;
-  };
+  counts?: FilterCounts;
 };
 
 const emptyValues: FilterValues = {
@@ -42,22 +40,37 @@ export function JobsFilters({
   initialValues = emptyValues,
   counts,
 }: JobsFiltersProps) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [selected, setSelected] = useState<FilterValues>(initialValues);
 
-  /** Add or remove one option from its group (local UI state only). */
+  /** Add or remove one option from its group, then apply the change. */
   function toggle(group: keyof FilterValues, value: string) {
-    setSelected((current) => ({
-      ...current,
-      [group]: current[group].includes(value)
-        ? current[group].filter((item) => item !== value)
-        : [...current[group], value],
-    }));
-    applyFilters();
+    const next: FilterValues = {
+      ...selected,
+      [group]: selected[group].includes(value)
+        ? selected[group].filter((item) => item !== value)
+        : [...selected[group], value],
+    };
+    setSelected(next);
+    applyFilters(next);
   }
 
-  /** TODO: push `selected` into the URL (?job-type=…&category=…&work-mode=…)
-   *  so the page re-fetches with the new filters. Intentionally left empty. */
-  function applyFilters() {}
+  /** Rewrite the filter params in the URL and start over at page 1. */
+  function applyFilters(next: FilterValues) {
+    const params = new URLSearchParams(searchParams);
+    const groups = [
+      ["job-type", next.jobTypes],
+      ["category", next.jobCategories],
+      ["work-mode", next.workModes],
+    ] as const;
+    for (const [param, values] of groups) {
+      params.delete(param);
+      for (const value of values) params.append(param, value);
+    }
+    params.delete("page");
+    router.push(`/browse-jobs?${params}`);
+  }
 
   return (
     <aside className={`${card} self-start space-y-6 p-5 lg:sticky lg:top-24`}>
