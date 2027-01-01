@@ -5,8 +5,8 @@ import { BASE_URL } from "@/lib/api/client";
 /** Re-exported so API consumers keep a single import site. */
 export type { JobPost, JobStatus } from "@/lib/types/job";
 
-export async function getJobs(): Promise<JobPost[]> {
-  const response = await fetch(`${BASE_URL}/jobs`, { cache: "no-store" });
+export async function getJobs(query: string = ""): Promise<JobPost[]> {
+  const response = await fetch(`${BASE_URL}/jobs?${query}`, { cache: "no-store" });
 
   if (!response.ok) {
     throw new Error(`Failed to fetch jobs (${response.status})`);
