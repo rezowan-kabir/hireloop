@@ -3,11 +3,11 @@ import { SearchX } from "lucide-react";
 import { getJobsPage } from "@/lib/api/jobs";
 import { card } from "@/lib/styles";
 import { StatePanel } from "@/app/components/StatePanel";
-import { JobsSearchBar } from "@/app/components/jobs/JobsSearchBar";
-import { JobsFilters, type FilterValues } from "@/app/components/jobs/JobsFilters";
-import { SortSelect } from "@/app/components/jobs/SortSelect";
-import { JobCard } from "@/app/components/jobs/JobCard";
-import { Pagination } from "@/app/components/jobs/Pagination";
+import { JobSearchBar } from "./components/JobSearchBar";
+import { JobFilterPanel, type FilterValues } from "./components/JobFilterPanel";
+import { SortSelect } from "./components/SortSelect";
+import { JobCard } from "./components/JobCard";
+import { Pagination } from "./components/Pagination";
 
 /** Live search results (searchParams + no-store fetch) — render per request
  *  instead of attempting a static prerender at build time. */
@@ -39,16 +39,16 @@ export default async function BrowseJobsPage({
   const query = urlSearch.get("q") ?? "";
   const sort = urlSearch.get("sort") ?? "";
   const filters: FilterValues = {
-    jobTypes: urlSearch.getAll("job-type"),
-    jobCategories: urlSearch.getAll("category"),
+    jobType: urlSearch.get("job-type") ?? "",
+    jobCategory: urlSearch.get("category") ?? "",
     workModes: urlSearch.getAll("work-mode"),
   };
 
   const { jobs, total, page, limit, counts } = await getJobsPage({
     page: Math.max(1, Number(urlSearch.get("page")) || 1),
     search: query || undefined,
-    jobTypes: filters.jobTypes,
-    categories: filters.jobCategories,
+    jobType: filters.jobType || undefined,
+    category: filters.jobCategory || undefined,
     remoteWork: remoteWorkFrom(urlSearch),
     sort: sort || undefined,
   });
@@ -65,10 +65,10 @@ export default async function BrowseJobsPage({
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-16 sm:px-6">
       {/* key re-seeds each control from the URL (e.g. on browser back/forward) */}
-      <JobsSearchBar key={query} initialQuery={query} />
+      <JobSearchBar key={query} initialQuery={query} />
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
-        <JobsFilters
+        <JobFilterPanel
           key={JSON.stringify(filters)}
           initialValues={filters}
           counts={counts}

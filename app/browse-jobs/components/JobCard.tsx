@@ -4,9 +4,9 @@ import { useState } from "react";
 import { Banknote, Bookmark, Building2, Clock, Wifi } from "lucide-react";
 import { cn } from "cn";
 import { card, tag } from "@/lib/styles";
-import { formatSalary, frequencyShort } from "@/lib/format";
+import { formatSalary } from "@/lib/format";
 import type { JobPost } from "@/lib/api/jobs";
-import { CategoryIcon } from "./CategoryBadge";
+import { CategoryIcon } from "@/app/components/jobs/CategoryBadge";
 
 type JobCardProps = {
   job: JobPost;
@@ -22,12 +22,9 @@ export function JobCard({ job }: JobCardProps) {
     ? `${job.jobLocation} (Remote)`
     : job.jobLocation;
 
-  const frequency =
-    frequencyShort[job.frequency] ?? job.frequency.replace("per ", "");
-
   const salary =
     job.minSalary && job.maxSalary
-      ? `€${formatSalary(job.minSalary)} – €${formatSalary(job.maxSalary)} / ${frequency}`
+      ? `€${formatSalary(job.minSalary)} – €${formatSalary(job.maxSalary)}`
       : null;
 
   return (

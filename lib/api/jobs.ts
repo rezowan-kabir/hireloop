@@ -32,8 +32,8 @@ export type JobsQuery = {
   page?: number;
   limit?: number;
   search?: string;
-  jobTypes?: string[];
-  categories?: string[];
+  jobType?: string;
+  category?: string;
   remoteWork?: boolean;
   /** "recent" | "oldest" | "salary-desc" | "salary-asc" */
   sort?: string;
@@ -97,8 +97,8 @@ export async function getJobsPage(query: JobsQuery = {}): Promise<JobsPage> {
   params.set("page", String(page));
   params.set("limit", String(limit));
   if (query.search) params.set("search", query.search);
-  for (const type of query.jobTypes ?? []) params.append("jobType", type);
-  for (const category of query.categories ?? []) params.append("category", category);
+  if (query.jobType) params.set("jobType", query.jobType);
+  if (query.category) params.set("category", query.category);
   if (query.remoteWork !== undefined) {
     params.set("remoteWork", String(query.remoteWork));
   }

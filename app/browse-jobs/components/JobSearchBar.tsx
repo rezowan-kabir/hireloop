@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,33 +8,35 @@ import { Input } from "@/components/ui/input";
 import { cn } from "cn";
 import { darkInput } from "@/lib/styles";
 
-type JobsSearchBarProps = {
+type JobSearchBarProps = {
   /** Current `q` URL param — pre-fills the field. */
   initialQuery?: string;
 };
 
 /** Search panel above the results: keyword input + "Search Jobs" button. */
-export function JobsSearchBar({ initialQuery = "" }: JobsSearchBarProps) {
+export function JobSearchBar({ initialQuery = "" }: JobSearchBarProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [query, setQuery] = useState(initialQuery);
 
   /** Apply the search: rewrite `q` and start over at page 1. */
-  function handleSearch() {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
     const params = new URLSearchParams(searchParams);
-    if (query) params.set("q", query);
+    const nextQuery = query.trim();
+    if (nextQuery) params.set("q", nextQuery);
     else params.delete("q");
     params.delete("page");
-    router.push(`/browse-jobs?${params}`);
+
+    const queryString = params.toString();
+    router.push(queryString ? `/browse-jobs?${queryString}` : "/browse-jobs");
   }
 
   return (
     <form
       role="search"
-      onSubmit={(event) => {
-        event.preventDefault();
-        handleSearch();
-      }}
+      onSubmit={handleSubmit}
       className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#121214] p-3"
     >
       <div className="relative min-w-0 flex-1">
